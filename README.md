@@ -1,41 +1,115 @@
-<img src="docs/logo.png" width="96" alt="LAGZERO TV">
+<p align="center"><img src="docs/logo.png" width="110" alt="Logo von LAGZERO TV"></p>
+<h1 align="center">LAGZERO TV</h1>
+<p align="center">Eigene, werbefreie Fernsehoberfläche für Android TV mit türkischer Senderliste.<br>Version 1.5.0 · von Adem Tasdemir</p>
 
-# LAGZERO TV
+![Startseite: Das Fernsehprogramm läuft weiter, unten liegt eine Leiste mit Karten](docs/bilder/startseite.jpg)
 
-Eigene, werbefreie Fernsehoberfläche für Android TV mit türkischer Senderliste. Aktueller Stand: **App 1.5.0**, von Adem Tasdemir.
+Die Oberfläche ist auf Türkisch und bewusst einfach. Alles zum Einrichten ist auf Deutsch und mit einer PIN geschützt.
 
-> Getestet im Emulator (Android TV 11). Der Test am echten Fernseher steht noch aus.
+> **Stand:** Getestet im Emulator mit Android TV 11. Der Test am echten Fernseher mit Satellit und Fernbedienung steht noch aus.
 
-## Was drin ist
+## Installieren
+
+1. Unter [Releases](../../releases/latest) die Datei **`LAGZERO.TV.Installer.exe`** laden und auf einem Windows-Laptop starten. Administratorrechte sind nicht nötig.
+2. Meldet Windows einen unbekannten Herausgeber: auf „Weitere Informationen“ und dann „Trotzdem ausführen“ klicken. Das liegt daran, dass die Datei kein gekauftes Zertifikat hat.
+3. LAGZERO TV Studio öffnen und **„LAGZERO TV installieren“** anklicken. Es führt durch den Rest.
+
+<img src="docs/bilder/installer.png" width="497" alt="Erste Seite des Installers">
+
+Der Installer enthält das Studio, die App, SmartTube, Kodi, das Android-Werkzeug `adb` und die Anleitung. Entfernen lässt er sich wie jedes Programm über die Windows-Einstellungen. Ausführlich steht alles in `docs/Anleitung.html`.
+
+## Am Fernseher
+
+### Begrüßung
+Beim Einschalten erscheint das Logo, danach schreibt sich die Unterschrift. Der Klang dazu ist immer gleich laut, egal wie der Fernseher eingestellt ist. Beides lässt sich abschalten.
+
+![Begrüßung mit Logo und Unterschrift](docs/bilder/begruessung.jpg)
+
+### Kanalliste
+**OK** öffnet die Kanalliste über dem laufenden Programm, auch wenn der Sender gerade in SmartTube oder Kodi läuft.
+
+![Kanalliste über dem laufenden Programm](docs/bilder/kanalliste.jpg)
+
+| Taste | Wirkung |
+|---|---|
+| OK | Kanalliste öffnen, Sender auswählen |
+| ▲ ▼ | Sender wechseln |
+| Zahlen | Direkt zum Sender |
+| Zurück | Leiste ausblenden, Vollbild |
+| Home | Zurück zur Startseite |
+
+### Sender am Handy sortieren
+Der Fernseher zeigt einen QR-Code. Mit dem Handy scannen, Sender mit dem Finger ziehen oder die türkische Standardliste nehmen, speichern, fertig. Handy und Fernseher müssen im selben WLAN sein, eine Handy-App ist nicht nötig.
+
+![QR-Code am Fernseher](docs/bilder/qr-code.jpg)
+
+<p>
+<img src="docs/bilder/handy-sortieren.png" width="300" alt="Sender am Handy sortieren">
+<img src="docs/bilder/handy-belegen.png" width="300" alt="Sender am Handy belegen">
+</p>
+
+### Sender selbst belegen
+Für jeden Sender lässt sich festlegen, womit er läuft: mit einer App, einem Sender aus Kodi, einem YouTube-Link oder einer Internet-Adresse. TV8 hat ab Werk keine Quelle und erscheint erst nach dem Belegen oder über Satellit.
+
+![Übersicht: Sender belegen](docs/bilder/sender-belegen.jpg)
+
+Für Kodi den Sender dort einmal als Favorit speichern. Danach steht er hier zur Auswahl.
+
+![Sender aus Kodi auswählen](docs/bilder/kodi.jpg)
+
+### Neue Apps holen
+Aus dem Play Store, vom USB-Stick oder über einen direkten Link zur APK-Datei des Herstellers.
+
+![Neue App holen](docs/bilder/neue-app.jpg)
+
+## LAGZERO TV Studio
+
+Das Windows-Programm richtet den Fernseher über WLAN ein.
+
+![Menü des Studios](docs/bilder/studio-menue.png)
+
+Beim ersten Mal erklärt es, wie der Fernseher die Verbindung erlaubt:
+
+![Fernseher verbinden](docs/bilder/studio-verbinden.png)
+
+Danach installiert es alles und zeigt jeden Schritt an:
+
+![Installation abgeschlossen](docs/bilder/studio-installieren.png)
+
+Der alte Startbildschirm wird nur auf Klick abgeschaltet. **„Alles zurück“** stellt den Fernseher wieder her.
+
+## Was im Repo liegt
 
 | Ordner | Inhalt |
 |---|---|
-| `tv/` | Die App für den Fernseher (Java, ohne Fremdbibliotheken außer ZXing für QR-Codes) |
-| `tv/simulator/` | Test-Sender-App für den Emulator |
-| `studio/` | LAGZERO TV Studio: Windows-Programm zum Installieren und Einrichten über WLAN (Go) |
-| `fernseher/` | LAGZERO TV Fernseher: startet den Emulator als Fernseher auf dem PC (Go) |
-| `docs/Anleitung.html` | Installation und Bedienung Schritt für Schritt |
+| `tv/` | App für den Fernseher (Java, einzige Fremdbibliothek ist ZXing für QR-Codes) |
+| `tv/simulator/` | Test-Sender für den Emulator |
+| `studio/` | LAGZERO TV Studio für Windows (Go) |
+| `fernseher/` | LAGZERO TV Fernseher: startet den Emulator auf dem PC (Go) |
+| `installer/` | Windows-Installer (NSIS) |
+| `docs/` | Anleitung und Bilder |
 
-## Funktionen
+## Selbst bauen
 
-- Das Fernsehbild läuft weiter, unten eine Leiste mit Karten
-- Kanalliste mit OK, auch über Sendern, die in SmartTube oder Kodi laufen
-- Sender am Handy sortieren (QR-Code), je Sender eigene Quelle: App, Kodi, YouTube oder Adresse
-- Begrüßung mit Logo, Unterschrift und Klang in immer gleicher Lautstärke
-- Einstellungen mit PIN
-
-## Bauen
-
-Nötig: JDK 17, Gradle 8, Android SDK 34, Go ab 1.22.
+Nötig sind JDK 17, Gradle 8, Android SDK 34 und Go ab 1.22. Für den Installer zusätzlich NSIS 3.
 
 ```bash
 export ANDROID_HOME=/pfad/zum/android-sdk
 ./bauen.sh
 ```
 
-Für Updates auf schon eingerichteten Fernsehern muss die App mit demselben Schlüssel signiert sein. Dafür `lagzero-tv.jks` und `keystore.properties` nach `tv/` legen. Beide gehören **nicht** ins Repo.
+Die Ergebnisse liegen in `ausgabe/`. Den Installer baut das Skript mit, wenn dort diese Dateien liegen:
+
+```
+ausgabe/Apps/2 SmartTube.apk
+ausgabe/Apps/3 Kodi.apk
+ausgabe/platform-tools/     adb.exe, AdbWinApi.dll, AdbWinUsbApi.dll, NOTICE.txt, source.properties
+```
+
+Updates funktionieren nur, wenn die App immer mit demselben Schlüssel signiert ist. Dafür `lagzero-tv.jks` und `keystore.properties` nach `tv/` legen. Beide gehören **nie** ins Repo.
 
 ## Vor einer Veröffentlichung
 
-- `tv/app/src/main/res/raw/mehter.ogg` ist eine fremde Aufnahme und muss vorher ersetzt werden. Sie steckt auch im Git-Verlauf, deshalb dann ein neues Repo ohne Verlauf anlegen.
-- Zusätzliche Programme (SmartTube, Kodi, Android-Emulator, adb) sind nicht enthalten und kommen direkt vom jeweiligen Hersteller.
+- `mehter.ogg` ist eine fremde Aufnahme. Sie steckt in der App, im Git-Verlauf und im Installer. Zum Veröffentlichen erst ersetzen und ein neues Repo ohne Verlauf anlegen.
+- Der Installer enthält Programme anderer Hersteller (SmartTube, Kodi, adb). Vorher deren Lizenzen prüfen.
+- Zwei Bilder zeigen laufendes Fernsehprogramm und sollten ersetzt werden.

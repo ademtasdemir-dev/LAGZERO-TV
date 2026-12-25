@@ -11,4 +11,10 @@ cp "$apk" "ausgabe/LAGZERO TV.apk"
 export GOOS=windows GOARCH=amd64 CGO_ENABLED=0
 (cd studio && go build -trimpath -ldflags "-s -w -H windowsgui" -o "../ausgabe/LAGZERO TV Studio.exe" .)
 (cd fernseher && go build -trimpath -ldflags "-s -w -H windowsgui" -o "../ausgabe/LAGZERO TV Fernseher.exe" .)
+cp docs/Anleitung.html ausgabe/
+if command -v makensis >/dev/null && [ -f "ausgabe/Apps/2 SmartTube.apk" ] && [ -f "ausgabe/Apps/3 Kodi.apk" ] && [ -f ausgabe/platform-tools/adb.exe ]; then
+  makensis -V2 "-DPAKET=$PWD/ausgabe" "-DAUSGABE=$PWD/ausgabe/LAGZERO TV Installer.exe" installer/installer.nsi
+else
+  echo "Installer übersprungen: NSIS, Apps oder platform-tools fehlen (siehe README)."
+fi
 echo "Fertig: ausgabe/"
