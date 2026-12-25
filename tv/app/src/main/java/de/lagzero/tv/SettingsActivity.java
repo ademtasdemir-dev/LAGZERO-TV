@@ -41,6 +41,7 @@ public class SettingsActivity extends Activity {
         w.removeAllViews(); LinearLayout v = new LinearLayout(this); v.setOrientation(LinearLayout.VERTICAL); v.setPadding(Ui.dp(this, 48), Ui.dp(this, 26), Ui.dp(this, 48), 0); v.setClipChildren(false); v.setClipToPadding(false); w.addView(v, new FrameLayout.LayoutParams(-1, -1));
         v.addView(Ui.text(this, titel, 32, Ui.TEXT, Ui.fett)); if (unter != null) v.addView(Ui.text(this, unter, 17, Ui.GRAU, Ui.normal), Ui.lp(this, -1, -2, 0, 2, 0, 0));
         roll = new ScrollView(this); roll.setVerticalScrollBarEnabled(false); roll.setClipToPadding(false); roll.setPadding(0, 0, 0, Ui.dp(this, 24)); roll.setFocusable(false); LinearLayout.LayoutParams rl = new LinearLayout.LayoutParams(-1, 0, 1); rl.setMargins(-Ui.dp(this, 34), 0, -Ui.dp(this, 34), 0); v.addView(roll, rl);
+        roll.addOnLayoutChangeListener((x, l, o, r, u, a, b, c, d) -> x.setClipBounds(new Rect(0, 0, r - l, u - o))); // gescrollte Karten bleiben unter der Überschrift
         inhalt = new LinearLayout(this); inhalt.setOrientation(LinearLayout.VERTICAL); inhalt.setClipChildren(false); inhalt.setClipToPadding(false); inhalt.setPadding(Ui.dp(this, 34), Ui.dp(this, 10), Ui.dp(this, 34), Ui.dp(this, 20)); roll.addView(inhalt);
     }
     Ui.Taste taste(int icon, String t, String u, Runnable r) {

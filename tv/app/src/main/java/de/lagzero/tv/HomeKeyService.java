@@ -12,8 +12,15 @@ public class HomeKeyService extends AccessibilityService {
     /** Ein Sender läuft gerade in SmartTube: dann gehören die Tasten uns und unsere Liste liegt darüber. */
     /** SmartTube holt beim Öffnen den letzten Sender zurück. Wer die Karte SmartTube drückt, will aber Videos aussuchen. */
     static boolean ytZuletzt; static long videosBis; static String ytKanal, ytPaket; String vorn = ""; Ebene ebene;
+    /** Nur im Emulator: Android 11 verliert beim Weiterreichen jeder Taste das deutsche Layout der PC-Tastatur. Deshalb horcht der Dienst dort nur, solange unsere Kanalliste die Tasten braucht. Am echten Fernseher horcht er immer. */
+    static final boolean EMULATOR = "ranchu".equals(android.os.Build.HARDWARE) || "goldfish".equals(android.os.Build.HARDWARE); private Boolean horcht;
+    void horchen(boolean soll) {
+        if (!EMULATOR || horcht != null && horcht == soll) return;
+        android.accessibilityservice.AccessibilityServiceInfo i = getServiceInfo(); if (i == null) return; int f = android.accessibilityservice.AccessibilityServiceInfo.FLAG_REQUEST_FILTER_KEY_EVENTS;
+        i.flags = soll ? i.flags | f : i.flags & ~f; setServiceInfo(i); horcht = soll;
+    }
     boolean ytSichtbar() { return ytKanal != null && !HomeActivity.vorne && vorn.equals(ytPaket); }
-    static void ytEnde() { if (ytKanal != null) { if (Kodi.PAKET.equals(ytPaket)) Kodi.stopp(); else ytZuletzt = true; } ytKanal = null; if (an != null) { an.vorn = ""; if (an.ebene != null) an.ebene.weg(); } }
+    static void ytEnde() { if (ytKanal != null) { if (Kodi.PAKET.equals(ytPaket)) Kodi.stopp(); else ytZuletzt = true; } ytKanal = null; if (an != null) { an.vorn = ""; if (an.ebene != null) an.ebene.weg(); an.horchen(false); } }
     void heim(String was, int n) { if (ebene != null) ebene.weg(); startActivity(new Intent(this, HomeActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NO_ANIMATION).putExtra(was, n)); }
     static HomeKeyService an; static long frei;           // bis dahin darf der alte Startbildschirm offen bleiben
     final Set<String> alte = new HashSet<>(); BroadcastReceiver wach;
@@ -24,7 +31,7 @@ public class HomeKeyService extends AccessibilityService {
         return s != null && s.contains(c.getPackageName() + "/");
     }
     @Override protected void onServiceConnected() {
-        an = this; for (ResolveInfo r : Tv.andereHome(this)) alte.add(r.activityInfo.packageName);
+        an = this; horcht = null; horchen(ytSichtbar()); for (ResolveInfo r : Tv.andereHome(this)) alte.add(r.activityInfo.packageName);
         if (wach == null) { wach = new BroadcastReceiver() { public void onReceive(Context c, Intent i) { if (Ui.prefs(c).getBoolean("beimstart", true)) los(true); } }; registerReceiver(wach, new IntentFilter(Intent.ACTION_SCREEN_ON)); }
         if (android.os.SystemClock.elapsedRealtime() < 180000 && Ui.prefs(this).getBoolean("beimstart", true) && !HomeActivity.vorne) los(false);
     }
@@ -43,6 +50,7 @@ public class HomeKeyService extends AccessibilityService {
                 if (android.os.SystemClock.elapsedRealtime() < videosBis) new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> { if (!HomeActivity.vorne) performGlobalAction(GLOBAL_ACTION_BACK); }, 900); videosBis = 0;
             }
             boolean vorher = ytSichtbar(); vorn = q; if (ytSichtbar()) { if (!vorher) { if (ebene == null) ebene = new Ebene(this); ebene.start(ytKanal); } } else if (ebene != null) ebene.weg();
+            horchen(ytSichtbar());
         }
         if (e.getPackageName() == null || !alte.contains(e.getPackageName().toString()) || HomeActivity.vorne) return;
         if (android.os.SystemClock.elapsedRealtime() > frei) los(false);

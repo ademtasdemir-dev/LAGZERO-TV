@@ -3,7 +3,7 @@ def kp = rootProject.file("keystore.properties"); def k = new Properties(); if (
 android {
     namespace "de.lagzero.tv"
     compileSdk 34
-    defaultConfig { applicationId "de.lagzero.tv"; minSdk 23; targetSdk 34; versionCode 9; versionName "1.5.0" }
+    defaultConfig { applicationId "de.lagzero.tv"; minSdk 23; targetSdk 34; versionCode 11; versionName "1.5.2" }
     signingConfigs { release { if (kp.exists()) { storeFile rootProject.file(k.file); storePassword k.pass; keyAlias k.alias; keyPassword k.pass } } }
     buildTypes { release { minifyEnabled false; signingConfig kp.exists() ? signingConfigs.release : signingConfigs.debug } }
     compileOptions { sourceCompatibility 1.8; targetCompatibility 1.8 }

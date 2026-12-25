@@ -14,7 +14,7 @@ import java.util.*;
 /** Startseite: Das Fernsehbild läuft immer weiter, unten schiebt sich eine Leiste mit großen Karten darüber. Alles auf Türkisch. */
 public class HomeActivity extends PlayerActivity {
     static boolean introGezeigt, vorne; static final Locale TR = new Locale("tr", "TR"); static final long WARTEN = 20000;
-    FrameLayout decke; LinearLayout reihe; HorizontalScrollView schieber; TextView uhr, datum, nummer, sender; IntroView intro; final List<Karte> karten = new ArrayList<>(); boolean offen, listeGleich, still; View gedrueckt; int fokus; String stand = "";
+    FrameLayout decke; LinearLayout reihe; HorizontalScrollView schieber; TextView uhr, datum, nummer, sender; Pfeil links, rechts; IntroView intro; final List<Karte> karten = new ArrayList<>(); boolean offen, listeGleich, still; View gedrueckt; int fokus; String stand = "";
     final Runnable tick = new Runnable() { public void run() { zeit(); h.postDelayed(this, 60000 - System.currentTimeMillis() % 60000 + 50); } };
     final Runnable ruhe = () -> { if (nachricht.getText().length() == 0) leisteZu(); else wach(); };
 
@@ -29,13 +29,17 @@ public class HomeActivity extends PlayerActivity {
         FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.END); p.setMargins(0, Ui.dp(this, 28), Ui.dp(this, 48), 0); decke.addView(z, p);
         // darüber: was gerade läuft
         LinearLayout s = new LinearLayout(this); s.setGravity(Gravity.CENTER_VERTICAL); nummer = Ui.text(this, "", 24, -1, Ui.fett); nummer.setGravity(Gravity.CENTER); GradientDrawable r = new GradientDrawable(); r.setColor(Ui.ROT); r.setCornerRadius(Ui.d(this, 10)); nummer.setBackground(r); nummer.setMinWidth(Ui.dp(this, 48)); nummer.setPadding(Ui.dp(this, 10), Ui.dp(this, 5), Ui.dp(this, 10), Ui.dp(this, 5));
-        sender = Ui.text(this, "", 36, -1, Ui.fett); schatten(sender); s.addView(nummer, Ui.lp(this, -2, -2, 0, 0, 16, 0)); s.addView(sender);
+        sender = Ui.text(this, "", 36, -1, Ui.fett); schatten(sender); sender.setSingleLine(); sender.setMaxWidth(Ui.dp(this, 290)); sender.setEllipsize(android.text.TextUtils.TruncateAt.END); s.addView(nummer, Ui.lp(this, -2, -2, 0, 0, 16, 0)); s.addView(sender);
         p = new FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM | Gravity.START); p.setMargins(Ui.dp(this, 48), 0, 0, Ui.dp(this, 206)); decke.addView(s, p);
         TextView hilfe = Ui.text(this, "▲▼ Kanal     OK Seç     Geri Tam ekran", 16, 0xFFDDE1E8, Ui.normal); schatten(hilfe); p = new FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM | Gravity.END); p.setMargins(0, 0, Ui.dp(this, 48), Ui.dp(this, 214)); decke.addView(hilfe, p);
         // unten: die Leiste
         schieber = new HorizontalScrollView(this); schieber.setHorizontalScrollBarEnabled(false); schieber.setClipChildren(false); schieber.setClipToPadding(false); schieber.setFocusable(false); schieber.setSmoothScrollingEnabled(true); schieber.setOverScrollMode(View.OVER_SCROLL_NEVER);
         reihe = new LinearLayout(this); reihe.setClipChildren(false); reihe.setClipToPadding(false); reihe.setPadding(Ui.dp(this, 34), Ui.dp(this, 30), Ui.dp(this, 34), Ui.dp(this, 30)); reihe.setGravity(Gravity.BOTTOM); schieber.addView(reihe, new ViewGroup.LayoutParams(-2, -1)); reihe.addOnLayoutChangeListener((v, a1, a2, a3, a4, a5, a6, a7, a8) -> { if (a3 - a1 != a7 - a5) schieber.post(() -> mitte(false)); });
         decke.addView(schieber, new FrameLayout.LayoutParams(-1, Ui.dp(this, 206), Gravity.BOTTOM));
+        schieber.setOnGenericMotionListener((v, e) -> { if (e.getAction() != MotionEvent.ACTION_SCROLL) return false; float d = e.getAxisValue(MotionEvent.AXIS_VSCROLL); if (d != 0) huepf(d < 0 ? 1 : -1); return true; }); // Mausrad
+        // Pfeile für Maus und Finger, mittig über den Karten
+        links = new Pfeil(this, -1); rechts = new Pfeil(this, 1); int g = Ui.dp(this, 46);
+        for (Pfeil f : new Pfeil[]{links, rechts}) { p = new FrameLayout.LayoutParams(g, g, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL); p.bottomMargin = Ui.dp(this, 192); decke.addView(f, p); f.setTranslationX(f.wohin * Ui.d(this, 32)); }
         // Maus oder Finger auf dem Bild: Leiste holen, noch einmal: wieder weg
         w.setOnClickListener(v -> { if (intro != null) return; if (leiste.getVisibility() == View.VISIBLE) zu(); else if (offen) leisteZu(); else leisteAuf(); });
         if (!introGezeigt) intro();
@@ -84,6 +88,9 @@ public class HomeActivity extends PlayerActivity {
     /** Ausgewählte Karte in die Mitte schieben. */
     void mitte(boolean weich) { if (karten.isEmpty()) return; View k = karten.get(Math.min(fokus, karten.size() - 1)); if (k.getWidth() == 0) return; int x = Math.max(0, k.getLeft() + k.getWidth() / 2 - schieber.getWidth() / 2); if (weich) schieber.smoothScrollTo(x, 0); else schieber.scrollTo(x, 0); }
 
+    /** Eine Karte nach links oder rechts. */
+    boolean huepf(int wohin) { wach(); int n = fokus + wohin; if (n < 0 || n >= karten.size()) return false; (wohin < 0 ? links : rechts).blinken(); karten.get(n).requestFocus(); return true; }
+
     String gebaut = "";
     void kartenBauen() {
         String m = Ui.prefs(this).getString("tvmodus", "auto"); boolean sat = !Sender.ausTv(this).isEmpty(); StringBuilder g = new StringBuilder(m + sat + alle.size());
@@ -114,7 +121,7 @@ public class HomeActivity extends PlayerActivity {
         @Override public boolean onTouchEvent(MotionEvent e) { if (e.getAction() == MotionEvent.ACTION_DOWN) { requestFocus(); return true; } if (e.getAction() == MotionEvent.ACTION_UP) { performClick(); return true; } return true; }
         @Override protected void onFocusChanged(boolean an, int d, Rect r) {
             super.onFocusChanged(an, d, r); ValueAnimator v = ValueAnimator.ofFloat(a, an ? 1 : 0); v.setDuration(190); v.setInterpolator(new DecelerateInterpolator()); v.addUpdateListener(x -> { a = (float) x.getAnimatedValue(); float s = 1 + .13f * a; setPivotX(getWidth() / 2f); setPivotY(getHeight()); setScaleX(s); setScaleY(s); setTranslationZ(a * 10); invalidate(); }); v.start();
-            if (an) { fokus = index; schieber.post(() -> mitte(true)); }
+            if (an) { fokus = index; links.invalidate(); rechts.invalidate(); schieber.post(() -> mitte(true)); }
         }
         @Override protected void onDraw(Canvas c) {
             float e = Ui.d(getContext(), 1), W = getWidth(), H = getHeight(), rad = 14 * e; RectF r = new RectF(0, 0, W, H);
@@ -123,6 +130,28 @@ public class HomeActivity extends PlayerActivity {
             android.text.TextPaint t = new android.text.TextPaint(Paint.ANTI_ALIAS_FLAG); t.setColor(-1); t.setTypeface(Ui.fett); t.setTextSize(23 * e); t.setShadowLayer(6, 0, 2, 0x90000000); c.drawText(android.text.TextUtils.ellipsize(titel, t, W - 32 * e, android.text.TextUtils.TruncateAt.END).toString(), 16 * e, H - 35 * e, t);
             t.setTypeface(Ui.halb); t.setTextSize(14.5f * e); t.setColor(0xFFE3E6EC); c.drawText(android.text.TextUtils.ellipsize(unter, t, W - 32 * e, android.text.TextUtils.TruncateAt.END).toString(), 16 * e, H - 14 * e, t);
             p.setStyle(Paint.Style.STROKE); if (a > 0) { p.setColor(Color.argb((int) (255 * a), 255, 255, 255)); p.setStrokeWidth(3.2f * e); r.inset(1.6f * e, 1.6f * e); c.drawRoundRect(r, rad - e, rad - e, p); } else { p.setColor(0x2EFFFFFF); p.setStrokeWidth(e); r.inset(.5f * e, .5f * e); c.drawRoundRect(r, rad, rad, p); }
+        }
+    }
+
+    /** Runder Pfeil über den Karten: Ein Klick springt eine Karte weiter, gedrückt halten läuft weiter. Am Ende der Reihe wird er blass. */
+    class Pfeil extends View {
+        final int wohin; boolean druck, drauf; final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG); final Runnable aus = () -> { druck = false; invalidate(); };
+        final Runnable lauf = new Runnable() { public void run() { if (druck && huepf(wohin)) { druck = true; removeCallbacks(aus); postDelayed(this, 230); } } };
+        Pfeil(Context c, int wohin) { super(c); this.wohin = wohin; setClickable(true); setContentDescription(wohin < 0 ? "Sola" : "Sağa"); }
+        void blinken() { druck = true; invalidate(); removeCallbacks(aus); postDelayed(aus, 160); }
+        @Override public boolean onTouchEvent(MotionEvent e) {
+            int a = e.getAction();
+            if (a == MotionEvent.ACTION_DOWN) { huepf(wohin); druck = true; removeCallbacks(aus); removeCallbacks(lauf); postDelayed(lauf, 450); invalidate(); }
+            else if (a == MotionEvent.ACTION_UP || a == MotionEvent.ACTION_CANCEL) { removeCallbacks(lauf); removeCallbacks(aus); aus.run(); }
+            return true;
+        }
+        @Override public boolean onHoverEvent(MotionEvent e) { drauf = e.getAction() != MotionEvent.ACTION_HOVER_EXIT; wach(); invalidate(); return true; }
+        @Override protected void onDraw(Canvas c) {
+            float e = Ui.d(getContext(), 1), m = getWidth() / 2f; boolean geht = wohin < 0 ? fokus > 0 : fokus < karten.size() - 1;
+            p.setStyle(Paint.Style.FILL); p.setColor(druck ? 0xFFF6F7F9 : drauf && geht ? 0xF2434857 : 0xD91C1F27); c.drawCircle(m, m, m - 1.5f * e, p);
+            p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(1.4f * e); p.setColor(druck ? 0xFFFFFFFF : geht ? 0x80FFFFFF : 0x33FFFFFF); c.drawCircle(m, m, m - 1.5f * e, p);
+            p.setStrokeWidth(3.2f * e); p.setStrokeCap(Paint.Cap.ROUND); p.setStrokeJoin(Paint.Join.ROUND); p.setColor(druck ? Ui.ROT : geht ? 0xFFFFFFFF : 0x55FFFFFF);
+            Path w = new Path(); w.moveTo(m - 3.5f * e * wohin, m - 8 * e); w.lineTo(m + 4.5f * e * wohin, m); w.lineTo(m - 3.5f * e * wohin, m + 8 * e); c.drawPath(w, p);
         }
     }
 
@@ -137,7 +166,7 @@ public class HomeActivity extends PlayerActivity {
             switch (k) {
                 case KeyEvent.KEYCODE_BACK: if (!runter) leisteZu(); return true;
                 case KeyEvent.KEYCODE_DPAD_CENTER: case KeyEvent.KEYCODE_ENTER: case KeyEvent.KEYCODE_NUMPAD_ENTER: case KeyEvent.KEYCODE_SPACE: case KeyEvent.KEYCODE_BUTTON_A: if (!getippt.isEmpty()) break; View f = getCurrentFocus(); if (f instanceof Karte) { if (runter) gedrueckt = f; else if (gedrueckt == f) { gedrueckt = null; f.performClick(); } return true; } if (runter) karten.get(Math.min(fokus, karten.size() - 1)).requestFocus(); return true;
-                case KeyEvent.KEYCODE_DPAD_LEFT: case KeyEvent.KEYCODE_DPAD_RIGHT: if (runter && !karten.isEmpty()) { int n = Math.max(0, Math.min(karten.size() - 1, fokus + (k == KeyEvent.KEYCODE_DPAD_LEFT ? -1 : 1))); karten.get(n).requestFocus(); } return true;
+                case KeyEvent.KEYCODE_DPAD_LEFT: case KeyEvent.KEYCODE_DPAD_RIGHT: if (runter) huepf(k == KeyEvent.KEYCODE_DPAD_LEFT ? -1 : 1); return true;
             }
         } else if (k == KeyEvent.KEYCODE_BACK || k == KeyEvent.KEYCODE_DPAD_LEFT || k == KeyEvent.KEYCODE_DPAD_RIGHT || k == KeyEvent.KEYCODE_MENU) { if (!runter) leisteAuf(); return true; }
         return super.dispatchKeyEvent(e);

@@ -57,6 +57,11 @@ final class Ebene extends View {
         if (!offen) auf(); else if (e.getX() > Ui.d(getContext(), 400)) { offen = false; zeig(); } else { int n = (int) Math.floor((e.getY() - Ui.d(getContext(), 78) + oben) / zeile()); if (n >= 0 && n < alle.size()) { wahl = n; nimm(n); } }
         return true;
     }
+    /** Mausrad */
+    @Override public boolean onGenericMotionEvent(MotionEvent e) {
+        if (!offen || e.getAction() != MotionEvent.ACTION_SCROLL) return super.onGenericMotionEvent(e);
+        wahl = Math.max(0, Math.min(alle.size() - 1, wahl - Math.round(e.getAxisValue(MotionEvent.AXIS_VSCROLL)))); wach(); zeig(); return true;
+    }
     @Override protected void onDraw(Canvas c) {
         float e = Ui.d(getContext(), 1), H = getHeight(), W = getWidth();
         if (offen) {
