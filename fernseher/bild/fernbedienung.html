@@ -1,0 +1,35 @@
+<!doctype html><meta charset=utf8><style>
+@font-face{font-family:I;src:url(schrift/inter_extrabold.otf);font-weight:800}
+@font-face{font-family:I;src:url(schrift/inter_semibold.otf);font-weight:600}
+*{box-sizing:border-box;margin:0}html{background:transparent}
+body{width:248px;height:740px;font:600 11px I;color:#e9ecf3}
+#r{position:relative;width:248px;height:740px;border-radius:20px;background:radial-gradient(130% 60% at 75% 0,#2b2d3d,#14161d 55%,#0d0f14);border:1px solid #343844;overflow:hidden}
+#k{position:absolute;left:14px;top:11px;display:flex;gap:8px;align-items:center;font:800 13px I}#k img{width:24px}#k i{font-style:normal;color:#ff3a42}
+.t{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border-radius:12px;background:#262a35;border:1px solid #3a3f4d;color:#eef1f7}
+.t svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.t span{font:600 10px/1 I;color:#c3c9d6;white-space:nowrap}
+.z{font:800 17px I}.rot{color:#ff5a61}.kl{background:none;border-color:transparent;border-radius:8px;color:#aab1c0}.kl svg{width:15px;height:15px}
+.pf{background:none;border-color:transparent;border-radius:50%}.ok{border-radius:50%;background:linear-gradient(#ef2f39,#b9141d);border-color:#ff6a70;font:800 17px I}
+#ring{position:absolute;left:42px;top:112px;width:164px;height:164px;border-radius:50%;background:#1d2029;border:1px solid #3a3f4d}
+.ap{border-radius:12px}.ap span{color:#fff}
+.w{position:absolute;font:600 10px I;color:#9aa1b0;text-align:center}
+.hell .t{background:#3a4050;border-color:#6a7288}.hell .ok{background:linear-gradient(#ff4b54,#d0202a)}.hell .kl{color:#fff}.hell .t span{color:#fff}.hell .pf{background:#3a4050}
+.druck .t{background:#e9ecf3;border-color:#fff;color:#14161d}.druck .t span{color:#14161d}.druck .ok{background:#fff;color:#c4161f}
+.eng span{font-size:9.2px}.quer{flex-direction:row;gap:7px}.quer svg{width:17px;height:17px}</style><div id=r><div id=k><img src=../winres/icon.png>Fernbedienung</div></div><script>
+const S={an:'<path d="M12 3v8M6.5 6.5a8 8 0 1 0 11 0"/>',stumm:'<path d="M4 9v6h4l5 4V5L8 9zM17 9l5 6M22 9l-5 6"/>',rad:'<circle cx=12 cy=12 r=3 /><path d="M12 2v4M12 18v4M2 12h4M18 12h4M5 5l2.8 2.8M16.2 16.2 19 19M19 5l-2.8 2.8M7.800 16.200 5 19"/>',
+h:'<path d="m5 15 7-7 7 7"/>',r:'<path d="m5 9 7 7 7-7"/>',l:'<path d="m15 5-7 7 7 7"/>',re:'<path d="m9 5 7 7-7 7"/>',zur:'<path d="M9 6 4 11l5 5M4 11h10a5 5 0 0 1 0 10h-2"/>',haus:'<path d="m3 11 9-8 9 8M6 9v11h12V9"/>',menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',
+rw:'<path d="m11 6-7 6 7 6zM20 6l-7 6 7 6z"/>',pp:'<path d="m5 5 9 7-9 7zM18 5v14M21.500 5v14"/>',ff:'<path d="m13 6 7 6-7 6zM4 6l7 6-7 6z"/>',plus:'<path d="M12 5v14M5 12h14"/>',minus:'<path d="M5 12h14"/>',weg:'<path d="M9 5h12v14H9l-6-7zM12 9l5 6M17 9l-5 6"/>',foto:'<path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx=12 cy=13 r=4 />',x:'<path d="m5 5 14 14M19 5 5 19"/>',tv:'<rect x=3 y=7 width=18 height=13 rx=2 /><path d="m8 2 4 5 4-5"/>',play:'<rect x=3 y=5 width=18 height=14 rx=3 /><path d="m10 9 5 3-5 3z"/>',film:'<rect x=3 y=4 width=18 height=16 rx=2 /><path d="M8 4v16M16 4v16M3 12h18"/>'};
+const T=[],k=(n,x,y,w,h,i,s,c='')=>T.push([n,x,y,w,h,i,s,c]);
+k('klein',180,10,26,26,'minus','','kl');k('zu',210,10,26,26,'x','','kl');
+k('an',14,48,68,50,'an','Ein / Aus','rot');k('stumm',90,48,68,50,'stumm','Stumm');k('einst',166,48,68,50,'rad','Einstellungen','eng');
+k('hoch',98,116,52,46,'h','','pf');k('runter',98,226,52,46,'r','','pf');k('links',46,168,46,52,'l','','pf');k('rechts',156,168,46,52,'re','','pf');k('ok',94,164,60,60,'','OK','ok');
+k('zurueck',14,290,68,50,'zur','Zurück');k('home',90,290,68,50,'haus','Startseite');k('menu',166,290,68,50,'menu','Menü');
+k('laut',14,352,50,38,'plus','');k('leise',14,408,50,38,'minus','');k('kplus',184,352,50,38,'plus','');k('kminus',184,408,50,38,'minus','');
+k('rw',74,352,30,38,'rw','');k('pp',109,352,30,38,'pp','');k('ff',144,352,30,38,'ff','');k('foto',72,408,104,38,'foto','Bild speichern','quer');
+for(let i=1;i<10;i++)k('z'+i,14+((i-1)%3)*76,458+Math.floor((i-1)/3)*42,68,36,'',''+i,'z');
+k('weg',14,584,68,36,'weg','');k('z0',90,584,68,36,'','0','z');k('eingabe',166,584,68,36,'','Eingabe');
+k('app',14,632,68,50,'tv','LAGZERO TV','eng');k('tube',90,632,68,50,'play','SmartTube');k('kodi',166,632,68,50,'film','Kodi');
+k('mehr',14,692,220,26,'','Emulator-Einstellungen (Englisch)','kl');
+const r=document.getElementById('r');r.insertAdjacentHTML('beforeend','<div id=ring></div><div class=w style="left:8px;top:392px;width:62px">Lautstärke</div><div class=w style="left:178px;top:392px;width:62px">Kanal</div><div class=w style="left:74px;top:392px;width:100px">Wiedergabe</div>');
+for(const [n,x,y,w,h,i,s,c] of T){r.insertAdjacentHTML('beforeend',`<div class="t ${c}" style="left:${x-1}px;top:${y-1}px;width:${w}px;height:${h}px">${i?`<svg viewBox="0 0 24 24">${S[i]}</svg>`:''}${s?(c=='z'||c=='ok'?s:`<span>${s}</span>`):''}</div>`)}
+window.T=T</script>

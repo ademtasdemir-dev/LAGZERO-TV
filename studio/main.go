@@ -32,7 +32,7 @@ var web embed.FS
 var apk []byte
 
 const (
-	version = "1.5.0"
+	version = "1.5.2"
 	paket   = "de.lagzero.tv"
 	dienst  = paket + "/" + paket + ".HomeKeyService"
 )

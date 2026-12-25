@@ -4,7 +4,7 @@ ManifestDPIAware true
 !include "MUI2.nsh"
 !include "FileFunc.nsh"
 !define NAME "LAGZERO TV Studio"
-!define VERSION "1.5.0"
+!define VERSION "1.5.2"
 !define REG "Software\Microsoft\Windows\CurrentVersion\Uninstall\LAGZERO TV Studio"
 Name "${NAME}"
 OutFile "${AUSGABE}"

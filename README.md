@@ -1,6 +1,6 @@
 <p align="center"><img src="docs/logo.png" width="110" alt="Logo von LAGZERO TV"></p>
 <h1 align="center">LAGZERO TV</h1>
-<p align="center">Eigene, werbefreie Fernsehoberfläche für Android TV mit türkischer Senderliste.<br>Version 1.5.0 · von Adem Tasdemir</p>
+<p align="center">Eigene, werbefreie Fernsehoberfläche für Android TV mit türkischer Senderliste.<br>Version 1.5.2 · von Adem Tasdemir</p>
 
 ![Startseite: Das Fernsehprogramm läuft weiter, unten liegt eine Leiste mit Karten](docs/bilder/startseite.jpg)
 
@@ -19,6 +19,9 @@ Die Oberfläche ist auf Türkisch und bewusst einfach. Alles zum Einrichten ist 
 Der Installer enthält das Studio, die App, SmartTube, Kodi, das Android-Werkzeug `adb` und die Anleitung. Entfernen lässt er sich wie jedes Programm über die Windows-Einstellungen. Ausführlich steht alles in `docs/Anleitung.html`.
 
 ## Am Fernseher
+
+### Startseite
+Links und rechts wählen eine Karte, OK startet sie. Mit der Maus springen die beiden runden Pfeile über den Karten eine Karte weiter, gedrückt halten läuft weiter.
 
 ### Begrüßung
 Beim Einschalten erscheint das Logo, danach schreibt sich die Unterschrift. Der Klang dazu ist immer gleich laut, egal wie der Fernseher eingestellt ist. Beides lässt sich abschalten.
@@ -85,7 +88,7 @@ Der alte Startbildschirm wird nur auf Klick abgeschaltet. **„Alles zurück“*
 | `tv/` | App für den Fernseher (Java, einzige Fremdbibliothek ist ZXing für QR-Codes) |
 | `tv/simulator/` | Test-Sender für den Emulator |
 | `studio/` | LAGZERO TV Studio für Windows (Go) |
-| `fernseher/` | LAGZERO TV Fernseher: startet den Emulator auf dem PC (Go) |
+| `fernseher/` | LAGZERO TV Fernseher: startet den Emulator auf dem PC, mit deutscher Fernbedienung (Go). Fertig zum Laden im Repo [LAGZERO-TV-Emulator](https://github.com/ademtasdemir-dev/LAGZERO-TV-Emulator) |
 | `installer/` | Windows-Installer (NSIS) |
 | `docs/` | Anleitung und Bilder |
 
