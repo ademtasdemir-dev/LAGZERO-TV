@@ -1,6 +1,6 @@
 <p align="center"><img src="docs/logo.png" width="110" alt="Logo von LAGZERO TV"></p>
 <h1 align="center">LAGZERO TV</h1>
-<p align="center">Eigene, werbefreie Fernsehoberfläche für Android TV mit türkischer Senderliste.<br>Version 1.5.2 · von Adem Tasdemir</p>
+<p align="center">Eigene, werbefreie Fernsehoberfläche für Android TV mit türkischer Senderliste.<br>Version 1.6.0 · von Adem Tasdemir</p>
 
 ![Startseite: Das Fernsehprogramm läuft weiter, unten liegt eine Leiste mit Karten](docs/bilder/startseite.jpg)
 
@@ -81,13 +81,22 @@ Danach installiert es alles und zeigt jeden Schritt an:
 
 Der alte Startbildschirm wird nur auf Klick abgeschaltet. **„Alles zurück“** stellt den Fernseher wieder her.
 
+### Ballast abschalten
+Listet alle Apps und Dienste auf und legt nur still, was sicher entbehrlich ist. Gelöscht wird nichts, ein Klick holt alles zurück.
+
+![Ballast abschalten](docs/bilder/studio-ballast.png)
+
+- Abschalten lässt sich nur, was in der geprüften Liste in `studio/ballast.go` steht. Unbekanntes bleibt immer an.
+- Tuner, Bild, Ton, Fernbedienung, WLAN, Updates und Firmware sind zusätzlich gesperrt, ebenso Tastatur, Startbildschirm und Bedienungshilfen, die gerade benutzt werden.
+- Vor dem Abschalten merkt sich das Studio die Liste. Danach prüft es, ob alle TV-Eingänge noch da sind, und nimmt sonst alles zurück.
+
 ## Was im Repo liegt
 
 | Ordner | Inhalt |
 |---|---|
 | `tv/` | App für den Fernseher (Java, einzige Fremdbibliothek ist ZXing für QR-Codes) |
 | `tv/simulator/` | Test-Sender für den Emulator |
-| `studio/` | LAGZERO TV Studio für Windows (Go) |
+| `studio/` | LAGZERO TV Studio für Windows (Go), aktuell 1.6.0. Die App darin ist 1.5.2 |
 | `fernseher/` | LAGZERO TV Fernseher: startet den Emulator auf dem PC, mit deutscher Fernbedienung (Go). Fertig zum Laden im Repo [LAGZERO-TV-Emulator](https://github.com/ademtasdemir-dev/LAGZERO-TV-Emulator) |
 | `installer/` | Windows-Installer (NSIS) |
 | `docs/` | Anleitung und Bilder |

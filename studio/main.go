@@ -32,7 +32,7 @@ var web embed.FS
 var apk []byte
 
 const (
-	version = "1.5.2"
+	version = "1.6.0"
 	paket   = "de.lagzero.tv"
 	dienst  = paket + "/" + paket + ".HomeKeyService"
 )
@@ -297,7 +297,9 @@ type Bericht struct {
 	Fazit    string    `json:"fazit"`
 }
 
-func (b *Bericht) plus(t string, gut bool, info string) { b.Schritte = append(b.Schritte, Schritt{t, gut, info}) }
+func (b *Bericht) plus(t string, gut bool, info string) {
+	b.Schritte = append(b.Schritte, Schritt{t, gut, info})
+}
 
 func instFehler(o string) string {
 	switch {
@@ -501,6 +503,11 @@ func allesZurück(auchWeg bool) Bericht {
 		}
 	}
 	alle := true
+	if len(ballastGemerkt()[sn]) > 0 {
+		x := ballastAn()
+		b.Schritte = append(b.Schritte, x.Schritte...)
+		alle = x.Ok
+	}
 	for p := range set {
 		o, _ := shell("pm enable --user 0 " + p)
 		gut := strings.Contains(o, "enabled")
@@ -694,6 +701,16 @@ func routen(port int) http.Handler {
 	})
 	api("installieren", func(r *http.Request) (any, error) { return lagzeroInstallieren(), nil })
 	api("altaus", func(r *http.Request) (any, error) { return alterAus(), nil })
+	api("ballast", func(r *http.Request) (any, error) {
+		l, err := ballastListe()
+		return map[string]any{"liste": l, "frei": freierSpeicher()}, err
+	})
+	api("ballastaus", func(r *http.Request) (any, error) {
+		var j struct{ Pakete []string }
+		json.NewDecoder(io.LimitReader(r.Body, 1<<18)).Decode(&j)
+		return ballastAus(j.Pakete), nil
+	})
+	api("ballastan", func(r *http.Request) (any, error) { return ballastAn(), nil })
 	api("zurueck", func(r *http.Request) (any, error) { return allesZurück(feld(r, "weg") == "ja"), nil })
 	api("apk", func(r *http.Request) (any, error) {
 		n := filepath.Base(r.Header.Get("X-Name"))
