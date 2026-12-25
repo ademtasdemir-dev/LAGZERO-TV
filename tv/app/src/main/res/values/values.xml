@@ -1,0 +1,8 @@
+<resources>
+  <string name="a11y">Bringt die Home-Taste und das Einschalten zu LAGZERO TV. Liest keine Bildschirminhalte und keine Eingaben mit.</string>
+  <style name="Tv" parent="android:Theme.Material.NoActionBar.Fullscreen">
+    <item name="android:windowBackground">@color/bg</item><item name="android:colorAccent">@color/rot</item>
+    <item name="android:windowAnimationStyle">@null</item>
+  </style>
+  <color name="bg">#0A0B0E</color><color name="rot">#E31B23</color>
+</resources>
