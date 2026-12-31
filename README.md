@@ -1,12 +1,23 @@
 <p align="center"><img src="docs/logo.png" width="110" alt="Logo von LAGZERO TV"></p>
 <h1 align="center">LAGZERO TV</h1>
-<p align="center">Eigene, werbefreie Fernsehoberfläche für Android TV mit türkischer Senderliste.<br>Version 1.6.0 · von Adem Tasdemir</p>
+<p align="center">Eigene, werbefreie Fernsehoberfläche für Android TV mit türkischer Senderliste.<br>Version 1.7.0 · von Adem Tasdemir</p>
 
 ![Startseite: Das Fernsehprogramm läuft weiter, unten liegt eine Leiste mit Karten](docs/bilder/startseite.jpg)
 
 Die Oberfläche ist auf Türkisch und bewusst einfach. Alles zum Einrichten ist auf Deutsch und mit einer PIN geschützt.
 
 > **Stand:** Getestet im Emulator mit Android TV 11. Der Test am echten Fernseher mit Satellit und Fernbedienung steht noch aus.
+
+## Neu in 1.7.0
+
+- **Karte „Uygulamalar“ auf der Startseite:** zeigt alle installierten Apps, OK startet sie. Damit sind zum Beispiel Disney+ und andere Apps wieder direkt erreichbar.
+- **Google Play Store:** öffnen oder direkt nach einer App suchen.
+- **Webbrowser:** startet den installierten Browser. Fehlt einer, öffnet sich „TV Bro“ im Play Store.
+- **APKs aus anderen Quellen:** über einen Link, aus den Downloads oder vom USB-Stick.
+- **App-Listen** aktualisieren sich sofort, wenn eine App dazukommt oder verschwindet.
+- App, Studio und Installer haben jetzt dieselbe Versionsnummer.
+
+Getestet im Emulator mit Android TV 11. Studio und Installer 1.7.0 sind noch nicht unter Windows getestet.
 
 ## Installieren
 
@@ -60,10 +71,10 @@ Für Kodi den Sender dort einmal als Favorit speichern. Danach steht er hier zur
 
 ![Sender aus Kodi auswählen](docs/bilder/kodi.jpg)
 
-### Neue Apps holen
-Aus dem Play Store, vom USB-Stick oder über einen direkten Link zur APK-Datei des Herstellers.
+### Apps holen und öffnen
+Die Karte **„Uygulamalar“** auf der Startseite zeigt alle installierten Apps und holt neue: aus dem Google Play Store (mit Suche), über einen Webbrowser, über einen direkten Link zur APK-Datei, aus den Downloads oder vom USB-Stick. Ist kein Browser installiert, öffnet sich „TV Bro“ im Play Store.
 
-![Neue App holen](docs/bilder/neue-app.jpg)
+![Apps holen und öffnen](docs/bilder/neue-app.jpg)
 
 ## LAGZERO TV Studio
 
@@ -96,7 +107,7 @@ Listet alle Apps und Dienste auf und legt nur still, was sicher entbehrlich ist.
 |---|---|
 | `tv/` | App für den Fernseher (Java, einzige Fremdbibliothek ist ZXing für QR-Codes) |
 | `tv/simulator/` | Test-Sender für den Emulator |
-| `studio/` | LAGZERO TV Studio für Windows (Go), aktuell 1.6.0. Die App darin ist 1.5.2 |
+| `studio/` | LAGZERO TV Studio für Windows (Go), aktuell 1.7.0, mit derselben App-Version |
 | `fernseher/` | LAGZERO TV Fernseher: startet den Emulator auf dem PC, mit deutscher Fernbedienung (Go). Fertig zum Laden im Repo [LAGZERO-TV-Emulator](https://github.com/ademtasdemir-dev/LAGZERO-TV-Emulator) |
 | `installer/` | Windows-Installer (NSIS) |
 | `docs/` | Anleitung und Bilder |

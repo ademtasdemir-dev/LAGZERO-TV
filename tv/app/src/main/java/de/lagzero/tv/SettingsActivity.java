@@ -24,11 +24,15 @@ public class SettingsActivity extends Activity {
         String s = getIntent().getStringExtra("seite"); ComponentName cn = getIntent().getComponent();
         if (cn != null && cn.getClassName().endsWith(".Sortieren")) { offen = true; geh(this::menue); geh(() -> sortieren(getIntent().getStringExtra("schluessel"))); }
         else if ("start".equals(s) && !Ui.prefs(this).getBoolean("eingerichtet", false)) { offen = true; assistent = true; int n = Ui.prefs(this).getInt("schritt", 0); geh(n == 2 ? this::sender : n == 3 ? this::home : n == 4 ? this::usb : this::willkommen); }
+        else if ("apps".equals(s)) geh(this::apps);
         else if (Ui.prefs(this).contains("pin")) geh(() -> pin("PIN eingeben", "Nur für Adem", p -> { if (hash(p).equals(Ui.prefs(this).getString("pin", ""))) { offen = true; weg.clear(); seite = null; geh(this::menue); } else { Ui.toast(this, "Falsche PIN"); neu(); } }));
         else { offen = true; geh(this::menue); }
     }
+    /** Sobald eine App dazukommt oder verschwindet, stimmt die offene App-Liste sofort wieder. */
+    boolean appSeite; final BroadcastReceiver paketNeu = new BroadcastReceiver() { public void onReceive(Context c, Intent i) { if (appSeite && beiRueckkehr == null && !isFinishing()) neu(); } };
+    @Override protected void onStart() { super.onStart(); IntentFilter f = new IntentFilter(Intent.ACTION_PACKAGE_ADDED); f.addAction(Intent.ACTION_PACKAGE_REMOVED); f.addDataScheme("package"); registerReceiver(paketNeu, f); }
     @Override protected void onResume() { super.onResume(); Ui.voll(this); if (beiRueckkehr != null) { Runnable r = beiRueckkehr; beiRueckkehr = null; r.run(); } }
-    @Override protected void onStop() { super.onStop(); if (server != null) { server.aus(); server = null; if (seite != null) beiRueckkehr = this::neu; } }
+    @Override protected void onStop() { super.onStop(); unregisterReceiver(paketNeu); if (server != null) { server.aus(); server = null; if (seite != null) beiRueckkehr = this::neu; } }
 
     void geh(Runnable s) { if (seite != null) weg.push(seite); knopf = null; zeig(s); }
     void zeig(Runnable s) { if (server != null) { server.aus(); server = null; } h.removeCallbacksAndMessages(null); seite = s; s.run(); }
@@ -37,7 +41,7 @@ public class SettingsActivity extends Activity {
     @Override public void onBackPressed() { zurueck(); }
 
     // ---------- Bausteine ----------
-    void blatt(String titel, String unter) {
+    void blatt(String titel, String unter) { appSeite = false;
         w.removeAllViews(); LinearLayout v = new LinearLayout(this); v.setOrientation(LinearLayout.VERTICAL); v.setPadding(Ui.dp(this, 48), Ui.dp(this, 26), Ui.dp(this, 48), 0); v.setClipChildren(false); v.setClipToPadding(false); w.addView(v, new FrameLayout.LayoutParams(-1, -1));
         v.addView(Ui.text(this, titel, 32, Ui.TEXT, Ui.fett)); if (unter != null) v.addView(Ui.text(this, unter, 17, Ui.GRAU, Ui.normal), Ui.lp(this, -1, -2, 0, 2, 0, 0));
         roll = new ScrollView(this); roll.setVerticalScrollBarEnabled(false); roll.setClipToPadding(false); roll.setPadding(0, 0, 0, Ui.dp(this, 24)); roll.setFocusable(false); LinearLayout.LayoutParams rl = new LinearLayout.LayoutParams(-1, 0, 1); rl.setMargins(-Ui.dp(this, 34), 0, -Ui.dp(this, 34), 0); v.addView(roll, rl);
@@ -63,7 +67,7 @@ public class SettingsActivity extends Activity {
         punkt(g, R.drawable.i_sort, "Sender sortieren", "Bequem am Handy", () -> geh(() -> sortieren(null)));
         punkt(g, R.drawable.i_dish, "Sender suchen", "Sendersuchlauf starten", () -> geh(this::suchlauf));
         punkt(g, R.drawable.i_play, "Sender belegen", "App, YouTube oder Adresse je Sender", () -> geh(this::belegen));
-        punkt(g, R.drawable.i_usb, "Apps installieren", "SmartTube, Kodi oder vom USB-Stick", () -> geh(this::usb));
+        punkt(g, R.drawable.i_usb, "Apps installieren", "Play Store, Browser, Link oder USB-Stick", () -> geh(this::usb));
         punkt(g, R.drawable.i_remote, "Sender mit Fernbedienung sortieren", "Ohne Handy", () -> geh(this::fernbedienung));
         punkt(g, R.drawable.i_home, "Home-Taste einrichten", HomeKeyService.aktiv(this) ? "Ist aktiv" : "Noch nicht aktiv", () -> geh(this::home));
         punkt(g, R.drawable.i_tiles, "Tasten der Startseite ändern", "Andere App auswählen", () -> geh(this::kacheln));
@@ -112,6 +116,35 @@ public class SettingsActivity extends Activity {
         new Thread(() -> { long ende = SystemClock.elapsedRealtime() + 60000; while (SystemClock.elapsedRealtime() < ende && !Kodi.wach()) SystemClock.sleep(700); SystemClock.sleep(2500);
             new Handler(Looper.getMainLooper()).post(() -> { Context s = HomeKeyService.an != null ? HomeKeyService.an : c; try { s.startActivity(new Intent(s, SettingsActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_NO_ANIMATION)); } catch (Exception ignored) {} }); }).start();
     }
+    // ---------- Apps: holen und öffnen (Karte auf der Startseite, deshalb Türkisch) ----------
+    static final String BROWSER = "com.phlox.tvwebbrowser", LADEN = "com.android.vending";
+    void apps() {
+        blatt("Uygulamalar", "Yeni uygulama yükle veya yüklü olanı aç"); appSeite = true;
+        taste(R.drawable.i_tiles, "Google Play Store", "Uygulama bul ve yükle", () -> store("Bu televizyonda Play Store yok"));
+        taste(R.drawable.i_pen, "Play Store'da ara", "Uygulamanın adını yaz", () -> geh(() -> suche(true)));
+        String b = browser(); taste(R.drawable.i_globe, "İnternet tarayıcısı", b != null ? Tv.name(this, b) : "Önce Play Store'dan yüklenir", this::surfen);
+        taste(R.drawable.i_usb, "Başka kaynaktan yükle", "Bağlantı, indirilenler veya USB bellek", () -> geh(this::usb));
+        List<String> l = Tv.apps(this); l.remove(LADEN); Iterator<String> it = l.iterator(); while (it.hasNext()) if (technik(it.next())) it.remove(); if (l.isEmpty()) return;
+        inhalt.addView(Ui.text(this, "Yüklü uygulamalar", 20, Ui.GRAU, Ui.halb), Ui.lp(this, -1, -2, 0, 18, 0, 0));
+        for (String p : l) { Ui.Taste t = taste(R.drawable.i_tiles, Tv.name(this, p), null, () -> { beiRueckkehr = this::neu; if (!Tv.oeffne(this, Tv.start(this, p))) { beiRueckkehr = null; Ui.toast(this, "Uygulama açılamadı"); } }); t.bild = Tv.icon(this, p); }
+    }
+    /** Systemteile ohne Fernseh-Oberfläche, zum Beispiel der Fernbedienungsdienst. */
+    boolean technik(String p) { try { return getPackageManager().getLeanbackLaunchIntentForPackage(p) == null && (getPackageManager().getApplicationInfo(p, 0).flags & ApplicationInfo.FLAG_SYSTEM) != 0; } catch (Exception e) { return true; } }
+    void store(String fehlt) { beiRueckkehr = this::neu; if (!Tv.oeffne(this, Tv.start(this, LADEN))) { beiRueckkehr = null; Ui.toast(this, fehlt); } }
+    void suche(boolean tr) {
+        blatt(tr ? "Play Store'da ara" : "Im Play Store suchen", tr ? "Uygulamanın adını yaz, sonra “Ara”" : "Name der App eingeben, dann „Suchen“"); final EditText e = feld(tr ? "Örnek: Disney+" : "Zum Beispiel Disney+");
+        e.setInputType(android.text.InputType.TYPE_CLASS_TEXT); e.setImeOptions(android.view.inputmethod.EditorInfo.IME_ACTION_SEARCH | android.view.inputmethod.EditorInfo.IME_FLAG_NO_EXTRACT_UI);
+        Runnable los = () -> { String q = e.getText().toString().trim(); if (q.isEmpty()) { Ui.toast(this, tr ? "Önce bir ad yaz" : "Bitte zuerst einen Namen eingeben"); return; } tastaturZu(); markt("market://search?q=" + Uri.encode(q) + "&c=apps"); };
+        e.setOnEditorActionListener((v, a, x) -> { if (x != null && x.getAction() != KeyEvent.ACTION_DOWN) return true; los.run(); return true; });
+        taste(R.drawable.i_check, tr ? "Ara" : "Suchen", null, los); e.requestFocus();
+    }
+    /** Installierter Webbrowser. Apps, die nur ihre eigenen Seiten öffnen, zählen nicht. */
+    String browser() {
+        if (da(BROWSER)) return BROWSER;
+        for (ResolveInfo r : getPackageManager().queryIntentActivities(new Intent(Intent.ACTION_VIEW, Uri.parse("https://www.example.com/")).addCategory(Intent.CATEGORY_BROWSABLE), PackageManager.MATCH_ALL)) { String p = r.activityInfo.packageName; if (!p.contains("stub") && !Arrays.asList(Tv.VYPN).contains(p) && !p.equals(getPackageName()) && Tv.start(this, p) != null) return p; }
+        return null;
+    }
+    void surfen() { String b = browser(); if (b == null) { laden(BROWSER); return; } beiRueckkehr = this::neu; if (!Tv.oeffne(this, Tv.start(this, b))) { beiRueckkehr = null; Ui.toast(this, "Der Browser ließ sich nicht öffnen"); } }
     // ---------- Neue App holen ----------
     void neueApp(Kanal k) {
         blatt("Neue App holen", "Danach zurück und die App für " + k.name + " auswählen");
@@ -244,19 +277,25 @@ public class SettingsActivity extends Activity {
 
     // ---------- USB ----------
     void usb() { merk(4);
-        blatt("Apps installieren", assistent ? "Schritt 4 von 4" : null);
+        blatt("Apps installieren", assistent ? "Schritt 4 von 4" : null); appSeite = true;
+        if (!assistent) {
+            taste(R.drawable.i_tiles, "Google Play Store öffnen", "Apps suchen und installieren", () -> store("Kein Play Store auf diesem Fernseher"));
+            taste(R.drawable.i_pen, "Im Play Store suchen", "Name der App eingeben", () -> geh(() -> suche(false)));
+            String b = browser(); taste(R.drawable.i_globe, b != null ? "Webbrowser öffnen" : "Webbrowser TV Bro im Play Store öffnen", b != null ? Tv.name(this, b) + " · geladene APKs erscheinen danach hier" : "Danach hier starten", this::surfen);
+        }
         if (Build.VERSION.SDK_INT >= 26 && !getPackageManager().canRequestPackageInstalls()) { absatz("Einmalig nötig: Der Fernseher muss LAGZERO TV erlauben, Apps zu installieren."); schritt(1, "Unten auf „Erlauben“ drücken"); schritt(2, "„LAGZERO TV“ einschalten"); schritt(3, "Mit der Zurück-Taste hierher zurück"); taste(R.drawable.i_check, "Erlauben", null, () -> auf(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + getPackageName())), "Einstellungen > Apps > Sicherheit > Unbekannte Quellen")).haupt = true; }
         else {
+            if (!assistent) taste(R.drawable.i_pen, "APK über einen Link laden", "Direkter Link zur APK-Datei, beginnt mit https://", () -> geh(this::apkLink));
             boolean st = da("org.smarttube.stable") || da("org.smarttube.beta");
             taste(R.drawable.i_play, st ? "SmartTube ist installiert ✓" : "SmartTube aus dem Internet laden", st ? "Zum Aktualisieren OK drücken" : "Direkt vom Entwickler, rund 35 MB, Echtheit wird geprüft", this::smarttube);
             boolean ko = da("org.xbmc.kodi"); taste(R.drawable.i_film, ko ? "Kodi ist installiert ✓" : "Kodi im Play Store öffnen", ko ? null : "Dort auf „Installieren“ drücken", () -> laden("org.xbmc.kodi"));
             if (stickLesbar()) {
-                List<File> f = apks(); if (f.isEmpty()) absatz("Auf dem Stick wurde keine App gefunden. Stick einstecken, zehn Sekunden warten und neu suchen.");
-                for (File x : f) { PackageInfo p = getPackageManager().getPackageArchiveInfo(x.getPath(), 0); String n = x.getName(), u = Math.round(x.length() / 1048576f) + " MB"; Drawable d = null; if (p != null) { p.applicationInfo.sourceDir = p.applicationInfo.publicSourceDir = x.getPath(); n = getPackageManager().getApplicationLabel(p.applicationInfo).toString(); u = "Vom Stick · Version " + p.versionName + " · " + u + (da(p.packageName) ? " · schon installiert" : ""); d = getPackageManager().getApplicationIcon(p.applicationInfo); }
+                List<File> f = apks(); if (f.isEmpty()) absatz("Keine APK gefunden, weder in den Downloads noch auf einem Stick. Stick einstecken, zehn Sekunden warten und neu suchen.");
+                for (File x : f) { PackageInfo p = getPackageManager().getPackageArchiveInfo(x.getPath(), 0); String n = x.getName(), u = Math.round(x.length() / 1048576f) + " MB"; Drawable d = null; if (p != null) { p.applicationInfo.sourceDir = p.applicationInfo.publicSourceDir = x.getPath(); n = getPackageManager().getApplicationLabel(p.applicationInfo).toString(); u = (x.getPath().startsWith(Environment.getExternalStorageDirectory().getPath()) ? "Heruntergeladen" : "Vom Stick") + " · Version " + p.versionName + " · " + u + (da(p.packageName) ? " · schon installiert" : ""); d = getPackageManager().getApplicationIcon(p.applicationInfo); }
                     Ui.Taste k = taste(R.drawable.i_usb, n, u, () -> { Ui.toast(this, "Wird vorbereitet …"); beiRueckkehr = this::neu; new Thread(() -> { try { InstallReceiver.installiere(this, x); } catch (Exception e) { h.post(() -> Ui.toast(this, "Hat nicht geklappt: " + e.getMessage())); } }).start(); }); k.bild = d; }
-                taste(R.drawable.i_usb, "Stick neu durchsuchen", null, this::neu);
+                taste(R.drawable.i_usb, "Downloads und Stick neu durchsuchen", null, this::neu);
             } else if (Build.VERSION.SDK_INT < 30 || new Intent("android.settings.MANAGE_APP_ALL_FILES_ACCESS_PERMISSION", Uri.parse("package:" + getPackageName())).resolveActivity(getPackageManager()) != null)
-                taste(R.drawable.i_usb, "Apps vom USB-Stick zeigen", "Einmal „LAGZERO TV“ einschalten, dann zurück", () -> { if (Build.VERSION.SDK_INT < 30) requestPermissions(new String[]{"android.permission.READ_EXTERNAL_STORAGE"}, 2); else auf(new Intent("android.settings.MANAGE_APP_ALL_FILES_ACCESS_PERMISSION", Uri.parse("package:" + getPackageName())), "Einstellungen > Apps > Zugriff auf alle Dateien"); });
+                taste(R.drawable.i_usb, "Apps aus Downloads und vom USB-Stick zeigen", "Einmal „LAGZERO TV“ einschalten, dann zurück", () -> { if (Build.VERSION.SDK_INT < 30) requestPermissions(new String[]{"android.permission.READ_EXTERNAL_STORAGE"}, 2); else auf(new Intent("android.settings.MANAGE_APP_ALL_FILES_ACCESS_PERMISSION", Uri.parse("package:" + getPackageName())), "Einstellungen > Apps > Zugriff auf alle Dateien"); });
             else { boolean x = da("com.lonelycatgames.Xplore"); taste(R.drawable.i_usb, x ? "Stick mit X-plore öffnen" : "Dateimanager X-plore im Play Store öffnen", "Andere Apps vom Stick: dort die APK-Datei antippen", () -> { if (x) { beiRueckkehr = this::neu; Tv.oeffne(this, Tv.start(this, "com.lonelycatgames.Xplore")); } else laden("com.lonelycatgames.Xplore"); }); }
         }
         if (assistent) taste(R.drawable.i_check, "Einrichtung abschließen", null, this::fertig);

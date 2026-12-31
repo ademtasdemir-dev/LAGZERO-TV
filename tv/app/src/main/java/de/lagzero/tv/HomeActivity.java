@@ -101,6 +101,7 @@ public class HomeActivity extends PlayerActivity {
         karte(R.drawable.karte_kanallar, "Kanallar", alle.size() + " kanal", () -> { leisteZu(); auf(); });
         karte(R.drawable.karte_trt, "TRT 1", "Canlı yayın", () -> { Kanal k = Sender.trt1(this); int n = -1; for (int i = 0; k != null && i < alle.size(); i++) if (alle.get(i).key.equals(k.key)) n = i; if (n >= 0) { waehle(n); leisteZu(); } else Ui.toast(this, "TRT 1 listede yok"); });
         app("smarttube", R.drawable.karte_video, "SmartTube", "Videolar", Tv.SMARTTUBE); app("kodi", R.drawable.karte_kodi, "Kodi", "Film ve dizi", Tv.KODI); app("vypn", R.drawable.karte_vypn, "VYPN", "Güvenli internet", Tv.VYPN);
+        karte(R.drawable.karte_apps, "Uygulamalar", "Yükle ve aç", () -> startActivity(new Intent(this, SettingsActivity.class).putExtra("seite", "apps")));
         karte(R.drawable.karte_ayarlar, "Ayarlar", "Sadece Adem", () -> startActivity(new Intent(this, SettingsActivity.class)));
         if (offen && !karten.isEmpty()) reihe.post(() -> { if (offen && !karten.isEmpty()) karten.get(Math.min(fokus, karten.size() - 1)).requestFocus(); });
     }
